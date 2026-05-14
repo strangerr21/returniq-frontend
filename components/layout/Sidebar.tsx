@@ -1,0 +1,147 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard,
+  Upload,
+  Lightbulb,
+  Info,
+  HelpCircle,
+} from "lucide-react";
+import Image from "next/image";
+import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
+
+const navItems = [
+  {
+    href: "/dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    description: "AI operational intelligence",
+  },
+  {
+    href: "/upload",
+    label: "Upload & Analyze",
+    icon: Upload,
+    description: "Process review data",
+  },
+  {
+    href: "/insights",
+    label: "AI Insights",
+    icon: Lightbulb,
+    description: "Recommendations & actions",
+  },
+];
+
+const helpItems = [
+  { href: "/how-it-works", icon: Info, label: "How It Works" },
+  { href: "/faqs", icon: HelpCircle, label: "FAQs" },
+];
+
+export function Sidebar() {
+  const pathname = usePathname();
+
+  return (
+    <aside className="fixed left-0 top-0 z-40 h-screen w-64 border-r border-gray-100 bg-white">
+      <div className="flex h-full flex-col">
+        {/* Logo */}
+        <div className="flex h-16 items-center gap-3 px-6 border-b border-gray-100">
+          <Image
+            src="/logo/logo-main.svg"
+            alt="ReturnIQ"
+            width={28}
+            height={28}
+            className="flex-shrink-0"
+          />
+          <div>
+            <span className="text-base font-bold tracking-tight text-gray-900">
+              Return<span className="text-brand-500">IQ</span>
+            </span>
+            <p className="text-[10px] text-gray-400 -mt-0.5 font-medium tracking-wide">
+              OPERATIONAL INTELLIGENCE
+            </p>
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 px-3 py-5 space-y-1">
+          <p className="px-3 mb-3 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+            Platform
+          </p>
+          {navItems.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "relative flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-200 group",
+                  isActive
+                    ? "text-brand-700"
+                    : "text-gray-500 hover:text-gray-900 hover:bg-gray-50/80"
+                )}
+              >
+                {isActive && (
+                  <motion.div
+                    layoutId="sidebar-active"
+                    className="absolute inset-0 rounded-xl bg-brand-50/80 border border-brand-100"
+                    transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
+                  />
+                )}
+                <div
+                  className={cn(
+                    "relative flex h-8 w-8 items-center justify-center rounded-lg transition-colors",
+                    isActive
+                      ? "bg-brand-100/60"
+                      : "bg-gray-50 group-hover:bg-gray-100"
+                  )}
+                >
+                  <item.icon className="h-4 w-4" />
+                </div>
+                <div className="relative">
+                  <span className="text-sm font-medium">{item.label}</span>
+                  <p
+                    className={cn(
+                      "text-[10px] leading-tight",
+                      isActive ? "text-brand-500" : "text-gray-400"
+                    )}
+                  >
+                    {item.description}
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Help & Resources */}
+        <div className="border-t border-gray-100 p-3">
+          <p className="px-3 mb-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+            Help & Resources
+          </p>
+          <div className="space-y-0.5">
+            {helpItems.map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition-all",
+                    isActive
+                      ? "text-brand-600 bg-brand-50/60"
+                      : "text-gray-400 hover:text-gray-700 hover:bg-gray-50"
+                  )}
+                >
+                  <item.icon className="h-3.5 w-3.5 flex-shrink-0" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
