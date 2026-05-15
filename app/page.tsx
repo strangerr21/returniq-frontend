@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -9,12 +11,14 @@ import {
   Brain,
   Lightbulb,
   Shield,
-  Sparkles, 
+  Sparkles,
   TrendingUp,
   Upload,
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth";
+import { LoginModal } from "@/components/auth/LoginModal";
 
 const fadeIn = {
   initial: { opacity: 0, y: 20 },
@@ -84,6 +88,51 @@ const steps = [
 ];
 
 export default function LandingPage() {
+  const router = useRouter();
+  const { isAuthenticated, isLoading } = useAuth();
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
+
+  // Redirect authenticated users straight to dashboard
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      router.replace("/dashboard");
+    }
+  }, [isAuthenticated, isLoading, router]);
+
+  // Session restoration loading screen
+  if (isLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="flex flex-col items-center gap-5"
+        >
+          <Image
+            src="/logo/logo-main.svg"
+            alt="ReturnIQ"
+            width={34}
+            height={34}
+            className="opacity-70"
+          />
+          <div className="flex items-center gap-1.5">
+            {[0, 1, 2].map((i) => (
+              <motion.div
+                key={i}
+                className="h-1.5 w-1.5 rounded-full bg-brand-400"
+                animate={{ opacity: [0.3, 1, 0.3] }}
+                transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}
+              />
+            ))}
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // Prevent landing page flash while redirect is pending
+  if (isAuthenticated) return null;
+
   return (
     <div className="min-h-screen bg-white overflow-hidden">
       {/* Navbar */}
@@ -112,14 +161,12 @@ export default function LandingPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Link href="/dashboard">
-              <Button variant="ghost" size="sm">
-                Demo
-              </Button>
-            </Link>
-            <Link href="/upload">
-              <Button size="sm">Get Started</Button>
-            </Link>
+            <Button variant="ghost" size="sm" onClick={() => setIsLoginOpen(true)}>
+              Sign In
+            </Button>
+            <Button size="sm" onClick={() => setIsLoginOpen(true)}>
+              Get Started
+            </Button>
           </div>
         </div>
       </nav>
@@ -166,17 +213,13 @@ export default function LandingPage() {
 
           {/* CTAs */}
           <motion.div variants={fadeIn} className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/upload">
-              <Button size="lg" className="text-base px-8 h-13">
-                Start Analyzing
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/dashboard">
-              <Button variant="outline" size="lg" className="text-base px-8 h-13">
-                View Demo Dashboard
-              </Button>
-            </Link>
+            <Button size="lg" className="text-base px-8 h-13" onClick={() => setIsLoginOpen(true)}>
+              Start Analyzing
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" size="lg" className="text-base px-8 h-13" onClick={() => setIsLoginOpen(true)}>
+              Sign In to Dashboard
+            </Button>
           </motion.div>
 
           {/* Dashboard Preview */}
@@ -344,6 +387,13 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+
+      {/* Login Modal */}
+      <LoginModal
+        isOpen={isLoginOpen}
+        onClose={() => setIsLoginOpen(false)}
+        onSuccess={() => router.replace("/dashboard")}
+      />
     </div>
   );
 }

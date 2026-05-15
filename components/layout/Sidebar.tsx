@@ -8,10 +8,12 @@ import {
   Lightbulb,
   Info,
   HelpCircle,
+  LogOut,
 } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { useAuth } from "@/lib/auth";
 
 const navItems = [
   {
@@ -41,6 +43,7 @@ const helpItems = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { logout } = useAuth();
 
   return (
     <aside className="fixed left-0 top-0 z-40 h-screen w-64 border-r border-gray-100 bg-white">
@@ -142,6 +145,15 @@ export function Sidebar() {
                 </Link>
               );
             })}
+          </div>
+          <div className="mt-2 border-t border-gray-100 pt-2">
+            <button
+              onClick={logout}
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-gray-400 transition-all hover:bg-red-50 hover:text-red-600"
+            >
+              <LogOut className="h-3.5 w-3.5 flex-shrink-0" />
+              <span>Sign Out</span>
+            </button>
           </div>
         </div>
       </div>
