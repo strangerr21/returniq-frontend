@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ReturnIQ — AI-Powered eCommerce Operational Intelligence",
+  title: "ReturnIQ",
   description:
     "Transform product reviews into operational intelligence. AI-powered analytics for Shopify and D2C brands.",
   icons: {
