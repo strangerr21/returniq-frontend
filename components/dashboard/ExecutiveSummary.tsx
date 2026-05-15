@@ -1,9 +1,8 @@
 "use client";
 
 import { ExecutiveSummary as ExecutiveSummaryType } from "@/types";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Brain, AlertTriangle, TrendingUp, Shield, Sparkles } from "lucide-react";
+import { Brain, Shield, Sparkles } from "lucide-react";
 
 interface ExecutiveSummaryProps {
   data: ExecutiveSummaryType;
@@ -62,21 +61,6 @@ export function ExecutiveSummary({ data }: ExecutiveSummaryProps) {
             </div>
           </div>
         )}
-
-        {/* Key Metrics */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-          {Object.entries(data.key_metrics).map(([label, value]) => (
-            <div
-              key={label}
-              className="rounded-xl bg-white border border-gray-200/60 p-3 text-center hover:border-gray-300/80 transition-all"
-            >
-              <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">
-                {label}
-              </p>
-              <p className="text-sm font-bold text-gray-900">{value}</p>
-            </div>
-          ))}
-        </div>
       </div>
     </div>
   );

@@ -9,9 +9,14 @@ interface RecommendationCardsProps {
   recommendations: Recommendation[];
 }
 
+const PRIORITY_ORDER: Record<string, number> = { high: 0, medium: 1, low: 2 };
+
 export function RecommendationCards({
   recommendations,
 }: RecommendationCardsProps) {
+  const sorted = [...recommendations].sort(
+    (a, b) => (PRIORITY_ORDER[a.priority] ?? 3) - (PRIORITY_ORDER[b.priority] ?? 3)
+  );
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -30,7 +35,7 @@ export function RecommendationCards({
       </div>
 
       <div className="grid md:grid-cols-2 gap-3">
-        {recommendations.map((rec, i) => (
+        {sorted.map((rec, i) => (
           <motion.div
             key={rec.title}
             initial={{ opacity: 0, y: 16 }}

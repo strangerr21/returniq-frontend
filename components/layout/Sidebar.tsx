@@ -46,7 +46,10 @@ export function Sidebar() {
     <aside className="fixed left-0 top-0 z-40 h-screen w-64 border-r border-gray-100 bg-white">
       <div className="flex h-full flex-col">
         {/* Logo */}
-        <div className="flex h-16 items-center gap-3 px-6 border-b border-gray-100">
+        <Link
+          href="/"
+          className="flex h-16 items-center gap-3 px-6 border-b border-gray-100 hover:bg-gray-50/60 transition-colors"
+        >
           <Image
             src="/logo/logo-main.svg"
             alt="ReturnIQ"
@@ -62,7 +65,7 @@ export function Sidebar() {
               OPERATIONAL INTELLIGENCE
             </p>
           </div>
-        </div>
+        </Link>
 
         {/* Navigation */}
         <nav className="flex-1 px-3 py-5 space-y-1">

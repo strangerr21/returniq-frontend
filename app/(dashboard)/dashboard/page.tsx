@@ -5,12 +5,10 @@ import { TopNavbar } from "@/components/layout/TopNavbar";
 import { OverviewCards } from "@/components/dashboard/OverviewCards";
 import { ComplaintChart } from "@/components/dashboard/ComplaintChart";
 import { SentimentPieChart } from "@/components/dashboard/SentimentPieChart";
-import { ProblematicSKUs } from "@/components/dashboard/ProblematicSKUs";
 import { ReturnReasonChart } from "@/components/dashboard/ReturnReasonChart";
 import { ExecutiveSummary } from "@/components/dashboard/ExecutiveSummary";
 import { RevenueImpactCard } from "@/components/dashboard/RevenueImpactCard";
 import { SKUIntelligenceTable } from "@/components/dashboard/SKUIntelligenceTable";
-import { SentimentTrendChart, IssueVelocityChart } from "@/components/dashboard/TrendCharts";
 import { AnalysisQualityCard } from "@/components/dashboard/AnalysisQualityCard";
 import { useAnalysis } from "@/hooks/useAnalysis";
 import { Badge } from "@/components/ui/badge";
@@ -116,45 +114,22 @@ export default function DashboardPage() {
           </motion.div>
         </div>
 
-        {/* Complaint Categories + Problematic Products */}
-        <div className="grid lg:grid-cols-3 gap-6">
-          <motion.div
-            {...fadeUp}
-            transition={{ delay: 0.2, duration: 0.4 }}
-            className="lg:col-span-2"
-          >
-            <ComplaintChart data={data.category_breakdown} />
-          </motion.div>
-          <motion.div {...fadeUp} transition={{ delay: 0.25, duration: 0.4 }}>
-            <ProblematicSKUs data={data.problematic_skus} />
-          </motion.div>
-        </div>
+        {/* Complaint Categories */}
+        <motion.div {...fadeUp} transition={{ delay: 0.2, duration: 0.4 }}>
+          <ComplaintChart data={data.category_breakdown} />
+        </motion.div>
 
-        {/* Return Reasons + Trend Charts */}
-        <div className="grid lg:grid-cols-2 gap-6">
-          <motion.div {...fadeUp} transition={{ delay: 0.3, duration: 0.4 }}>
-            <ReturnReasonChart data={data.return_reason_frequency} />
-          </motion.div>
-          {data.trend_data && (
-            <motion.div {...fadeUp} transition={{ delay: 0.35, duration: 0.4 }}>
-              <SentimentTrendChart data={data.trend_data} />
-            </motion.div>
-          )}
-        </div>
+        {/* Return Reasons */}
+        <motion.div {...fadeUp} transition={{ delay: 0.3, duration: 0.4 }}>
+          <ReturnReasonChart data={data.return_reason_frequency} />
+        </motion.div>
 
-        {/* SKU Intelligence + Issue Velocity */}
-        <div className="grid lg:grid-cols-2 gap-6">
-          {data.sku_intelligence && data.sku_intelligence.length > 0 && (
-            <motion.div {...fadeUp} transition={{ delay: 0.4, duration: 0.4 }}>
-              <SKUIntelligenceTable data={data.sku_intelligence} />
-            </motion.div>
-          )}
-          {data.trend_data && (
-            <motion.div {...fadeUp} transition={{ delay: 0.45, duration: 0.4 }}>
-              <IssueVelocityChart data={data.trend_data} />
-            </motion.div>
-          )}
-        </div>
+        {/* SKU Intelligence */}
+        {data.sku_intelligence && data.sku_intelligence.length > 0 && (
+          <motion.div {...fadeUp} transition={{ delay: 0.4, duration: 0.4 }}>
+            <SKUIntelligenceTable data={data.sku_intelligence} />
+          </motion.div>
+        )}
 
         {/* Analysis Quality */}
         {data.analysis_quality && (

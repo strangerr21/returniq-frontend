@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "ReturnIQ — AI-Powered eCommerce Operational Intelligence",
   description:
     "Transform product reviews into operational intelligence. AI-powered analytics for Shopify and D2C brands.",
+  icons: {
+    icon: "/logo/logo-main.svg",
+  },
 };
 
 export default function RootLayout({
