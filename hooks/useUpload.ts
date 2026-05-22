@@ -55,12 +55,17 @@ export function useUpload() {
     provider?: string,
     model?: string,
   ) => {
+    // If no provider/model explicitly passed, read from persisted settings
+    const { loadModelConfig } = await import("@/lib/store");
+    const config = loadModelConfig();
+    const resolvedProvider = provider ?? config.provider;
+    const resolvedModel = model ?? config.model;
+
     setState({ status: "uploading", progress: 5, stage: "validating" });
 
     try {
-      // Start stage animation while waiting for API
       startStageAnimation();
-      const data = await analyzeFile(file, provider, model);
+      const data = await analyzeFile(file, resolvedProvider, resolvedModel);
       stopStageAnimation();
       setState({ status: "complete", progress: 100 });
       setResult(data);

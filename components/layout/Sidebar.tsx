@@ -9,6 +9,7 @@ import {
   Info,
   HelpCircle,
   LogOut,
+  Settings,
 } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,12 @@ const navItems = [
     label: "AI Insights",
     icon: Lightbulb,
     description: "Recommendations & actions",
+  },
+  {
+    href: "/settings",
+    label: "Settings",
+    icon: Settings,
+    description: "AI model configuration",
   },
 ];
 
