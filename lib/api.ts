@@ -9,9 +9,34 @@ export function isAcceptedFileType(filename: string): boolean {
   return ACCEPTED_FILE_TYPES.some((ext) => lower.endsWith(ext));
 }
 
-export async function analyzeFile(file: File): Promise<DashboardData> {
+export interface AIModel {
+  provider: string;
+  model: string;
+  display_name: string;
+  description: string;
+  available: boolean;
+}
+
+export async function fetchAvailableModels(): Promise<AIModel[]> {
+  try {
+    const response = await fetch(`${API_URL}/api/models`);
+    if (!response.ok) return [];
+    const data = await response.json();
+    return data.models || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function analyzeFile(
+  file: File,
+  provider?: string,
+  model?: string,
+): Promise<DashboardData> {
   const formData = new FormData();
   formData.append("file", file);
+  if (provider) formData.append("provider", provider);
+  if (model) formData.append("model", model);
 
   const response = await fetch(`${API_URL}/api/analyze`, {
     method: "POST",

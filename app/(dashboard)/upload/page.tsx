@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { TopNavbar } from "@/components/layout/TopNavbar";
 import { UploadZone } from "@/components/upload/UploadZone";
+import { ModelSelector } from "@/components/upload/ModelSelector";
 import { AIProcessingLoader } from "@/components/common/AIProcessingLoader";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
@@ -33,6 +35,17 @@ const STAGE_LABELS: Record<string, string> = {
 export default function UploadPage() {
   const { state, result, upload, reset } = useUpload();
   const router = useRouter();
+  const [selectedProvider, setSelectedProvider] = useState<string | undefined>();
+  const [selectedModel, setSelectedModel] = useState<string | undefined>();
+
+  const handleModelSelect = (provider: string, model: string) => {
+    setSelectedProvider(provider);
+    setSelectedModel(model);
+  };
+
+  const handleUpload = (file: File) => {
+    upload(file, selectedProvider, selectedModel);
+  };
 
   const stats = result?.ingestion_stats;
   const avail = result?.data_availability;
@@ -62,7 +75,13 @@ export default function UploadPage() {
           {/* Upload Zone */}
           {state.status === "idle" && (
             <>
-              <UploadZone onUpload={upload} />
+              <ModelSelector
+                selectedProvider={selectedProvider}
+                selectedModel={selectedModel}
+                onSelect={handleModelSelect}
+              />
+
+              <UploadZone onUpload={handleUpload} />
 
               {/* What You'll Get */}
               <motion.div

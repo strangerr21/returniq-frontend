@@ -50,13 +50,17 @@ export function useUpload() {
     }
   }, []);
 
-  const upload = useCallback(async (file: File) => {
+  const upload = useCallback(async (
+    file: File,
+    provider?: string,
+    model?: string,
+  ) => {
     setState({ status: "uploading", progress: 5, stage: "validating" });
 
     try {
       // Start stage animation while waiting for API
       startStageAnimation();
-      const data = await analyzeFile(file);
+      const data = await analyzeFile(file, provider, model);
       stopStageAnimation();
       setState({ status: "complete", progress: 100 });
       setResult(data);
