@@ -92,10 +92,10 @@ export default function LandingPage() {
   const { isAuthenticated, isLoading } = useAuth();
   const [isLoginOpen, setIsLoginOpen] = useState(false);
 
-  // Redirect authenticated users straight to dashboard
+  // Redirect authenticated users straight to upload
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      router.replace("/dashboard");
+      router.replace("/upload");
     }
   }, [isAuthenticated, isLoading, router]);
 
@@ -392,7 +392,7 @@ export default function LandingPage() {
       <LoginModal
         isOpen={isLoginOpen}
         onClose={() => setIsLoginOpen(false)}
-        onSuccess={() => router.replace("/dashboard")}
+        onSuccess={() => router.replace("/upload")}
       />
     </div>
   );
