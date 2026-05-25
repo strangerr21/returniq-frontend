@@ -42,7 +42,7 @@ export interface ModelConfig {
 const DEFAULT_MODEL_CONFIG: ModelConfig = {
   provider: "hf",
   model: "microsoft/Phi-4-mini-instruct:featherless-ai",
-  display_name: "Phi-4 Mini Instruct",
+  display_name: "Microsoft / Phi-4 Mini Instruct",
 };
 
 export function saveModelConfig(config: ModelConfig): void {

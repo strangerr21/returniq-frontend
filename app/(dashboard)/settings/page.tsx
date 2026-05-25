@@ -2,16 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Brain, Cpu, Check, Settings, RefreshCw } from "lucide-react";
+import { Check, Settings, RefreshCw, ChevronDown } from "lucide-react";
 import { TopNavbar } from "@/components/layout/TopNavbar";
-import { cn } from "@/lib/utils";
 import { AIModel, fetchAvailableModels } from "@/lib/api";
 import { saveModelConfig, loadModelConfig, ModelConfig } from "@/lib/store";
-
-const MODEL_ICONS: Record<string, typeof Brain> = {
-  hf: Brain,
-  bedrock: Cpu,
-};
 
 export default function SettingsPage() {
   const [models, setModels] = useState<AIModel[]>([]);
@@ -20,18 +14,36 @@ export default function SettingsPage() {
   const [current, setCurrent] = useState<ModelConfig | null>(null);
 
   useEffect(() => {
-    setCurrent(loadModelConfig());
     fetchAvailableModels().then((m) => {
       setModels(m);
       setLoading(false);
+      // Sync display_name from backend — migrates any stale localStorage labels
+      // to the canonical "Provider / Model Name" format without changing stored
+      // provider IDs or model IDs.
+      const stored = loadModelConfig();
+      const match = m.find(
+        (x) => x.provider === stored.provider && x.model === stored.model,
+      );
+      if (match) {
+        const synced: ModelConfig = { ...stored, display_name: match.display_name };
+        saveModelConfig(synced);
+        setCurrent(synced);
+      } else {
+        setCurrent(stored);
+      }
     });
   }, []);
 
-  const handleSelect = (m: AIModel) => {
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const selected = models.find(
+      (m) => `${m.provider}::${m.model}` === e.target.value,
+    );
+    if (!selected) return;
+
     const config: ModelConfig = {
-      provider: m.provider,
-      model: m.model,
-      display_name: m.display_name,
+      provider: selected.provider,
+      model: selected.model,
+      display_name: selected.display_name,
     };
     saveModelConfig(config);
     setCurrent(config);
@@ -39,12 +51,11 @@ export default function SettingsPage() {
     setTimeout(() => setSaved(false), 2000);
   };
 
-  const isSelected = (m: AIModel) =>
-    current?.provider === m.provider && current?.model === m.model;
+  const selectedValue = current ? `${current.provider}::${current.model}` : "";
 
   return (
     <div className="min-h-screen bg-gray-50/40">
-      <TopNavbar title="Settings" subtitle="AI configuration" />
+      <TopNavbar title="Settings" subtitle="System configuration" />
 
       <div className="p-6 lg:p-8 max-w-2xl mx-auto">
         <motion.div
@@ -68,7 +79,9 @@ export default function SettingsPage() {
           {/* Model Selection Card */}
           <div className="rounded-2xl border border-gray-200/60 bg-white p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-gray-700">Active Model</p>
+              <label htmlFor="model-select" className="text-sm font-semibold text-gray-700">
+                AI Model
+              </label>
               {saved && (
                 <motion.span
                   initial={{ opacity: 0, y: -4 }}
@@ -92,74 +105,41 @@ export default function SettingsPage() {
                 No models available. Ensure <span className="font-mono font-semibold">HF_TOKEN</span> is set in the backend environment and the server is running.
               </div>
             ) : (
-              <div className="space-y-2">
-                {models.map((m) => {
-                  const selected = isSelected(m);
-                  const Icon = MODEL_ICONS[m.provider] || Brain;
-                  return (
-                    <motion.button
-                      key={`${m.provider}-${m.model}`}
-                      whileTap={{ scale: 0.99 }}
-                      onClick={() => handleSelect(m)}
-                      className={cn(
-                        "relative w-full flex items-center gap-4 rounded-xl border p-4 text-left transition-all",
-                        selected
-                          ? "border-brand-300 bg-brand-50/40 ring-1 ring-brand-200"
-                          : "border-gray-200 hover:border-gray-300 hover:bg-gray-50/50"
-                      )}
-                    >
-                      <div className={cn(
-                        "flex h-10 w-10 items-center justify-center rounded-xl flex-shrink-0",
-                        selected
-                          ? "bg-brand-100 border border-brand-200"
-                          : "bg-gray-50 border border-gray-100"
-                      )}>
-                        <Icon className={cn(
-                          "h-5 w-5",
-                          selected ? "text-brand-600" : "text-gray-400"
-                        )} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className={cn(
-                          "text-sm font-semibold",
-                          selected ? "text-brand-700" : "text-gray-800"
-                        )}>
-                          {m.display_name}
-                        </p>
-                        <p className="text-xs text-gray-400 mt-0.5">{m.description}</p>
-                        <p className="text-[10px] text-gray-300 mt-1 font-mono">{m.model}</p>
-                      </div>
-                      <div className={cn(
-                        "flex h-5 w-5 items-center justify-center rounded-full border-2 transition-all flex-shrink-0",
-                        selected
-                          ? "bg-brand-500 border-brand-500"
-                          : "border-gray-300"
-                      )}>
-                        {selected && <Check className="h-3 w-3 text-white" />}
-                      </div>
-                    </motion.button>
-                  );
-                })}
+              <div className="relative">
+                <select
+                  id="model-select"
+                  value={selectedValue}
+                  onChange={handleChange}
+                  className="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 pr-10 text-sm font-medium text-gray-800 shadow-sm transition-all hover:border-gray-300 focus:border-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                >
+                  {models.map((m) => (
+                    <option key={`${m.provider}::${m.model}`} value={`${m.provider}::${m.model}`}>
+                      {m.display_name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
               </div>
             )}
           </div>
 
-          {/* Current config info */}
+          {/* Current Active Model */}
           {current && !loading && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="rounded-xl border border-gray-200/60 bg-white p-4 flex items-center gap-3"
+              className="rounded-xl border border-gray-200/60 bg-white p-5"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 border border-emerald-100 flex-shrink-0">
-                <Check className="h-4 w-4 text-emerald-500" />
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-gray-700">
-                  All uploads will use: <span className="text-brand-600">{current.display_name}</span>
-                </p>
-                <p className="text-[10px] text-gray-400 mt-0.5 font-mono">{current.model}</p>
-              </div>
+              <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1.5">
+                Current Active Model
+              </p>
+              <p className="text-sm font-semibold text-brand-600">
+                {current.display_name}
+              </p>
+              <p className="text-[10px] text-gray-400 mt-1 font-mono">{current.model}</p>
+              <p className="text-xs text-gray-400 mt-3">
+                All future analyses will use this model.
+              </p>
             </motion.div>
           )}
         </motion.div>
@@ -167,3 +147,4 @@ export default function SettingsPage() {
     </div>
   );
 }
+ 
